@@ -1,4 +1,4 @@
-package com.fitness.userservice.Model;
+package com.fitness.userservice.model;
 
 import java.time.LocalDateTime;
 
@@ -38,6 +38,6 @@ public class User {
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    private LocalDateTime upDateTimeAt;
+    private LocalDateTime updatedAt;
 
 }

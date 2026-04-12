@@ -1,20 +1,22 @@
 package com.fitness.userservice.service;
 
-import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.fitness.userservice.Model.User;
+import com.fitness.userservice.model.User;
 import com.fitness.userservice.dto.RegisterRequest;
 import com.fitness.userservice.dto.UserResponse;
 import com.fitness.userservice.repository.UserRepository;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 
 @Service
+@Slf4j
+@RequiredArgsConstructor
 public class UserService {
 
-    @Autowired
-    private UserRepository repository;
+    private final UserRepository repository;
 
     public UserResponse register(RegisterRequest request){
 
@@ -32,12 +34,11 @@ public class UserService {
         UserResponse userResponse = new UserResponse();
         userResponse.setId(savedUser.getId());
         userResponse.setEmail(savedUser.getEmail());
-        userResponse.setPassword(savedUser.getPassword());
+        // Password removed from response for security
         userResponse.setFirstName(savedUser.getFirstName());
-        
         userResponse.setLastName(savedUser.getLastName());
         userResponse.setCreatedAt(savedUser.getCreatedAt());
-        userResponse.setUpDateTimeAt(savedUser.getUpDateTimeAt());
+        userResponse.setUpdatedAt(savedUser.getUpdatedAt());
 
         return userResponse;
     }
@@ -48,16 +49,17 @@ public class UserService {
         UserResponse userResponse = new UserResponse();
         userResponse.setId(user.getId());
         userResponse.setEmail(user.getEmail());
-        userResponse.setPassword(user.getPassword());
+        // Password removed from response for security
         userResponse.setFirstName(user.getFirstName());
         userResponse.setLastName(user.getLastName());
         userResponse.setCreatedAt(user.getCreatedAt());
-        userResponse.setUpDateTimeAt(user.getUpDateTimeAt());
+        userResponse.setUpdatedAt(user.getUpdatedAt());
 
         return userResponse;
     }
 
     public Boolean existByUserId(String userId) {
+        log.info("Calling User Validation API for userId: {}",userId);
         return repository.existsById(userId);
     }
 }
