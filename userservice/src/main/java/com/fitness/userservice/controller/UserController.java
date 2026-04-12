@@ -12,19 +12,18 @@ import com.fitness.userservice.dto.RegisterRequest;
 import com.fitness.userservice.dto.UserResponse;
 
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.RequestParam;
+import lombok.RequiredArgsConstructor;
 
 
 @RestController
 @RequestMapping("/api/users")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class UserController {
     
-    private UserService userService;
+    private final UserService userService;
 
     @GetMapping("/{userId}")
-    public ResponseEntity<UserResponse> getUserProfile(@PathVariable @org.springframework.lang.NonNull String userId){
+    public ResponseEntity<UserResponse> getUserProfile(@PathVariable @org.jspecify.annotations.NonNull String userId){
         return ResponseEntity.ok(userService.getUserProfile(userId));
     }
 

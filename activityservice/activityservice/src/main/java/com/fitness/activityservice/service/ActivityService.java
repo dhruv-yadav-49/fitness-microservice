@@ -2,24 +2,28 @@ package com.fitness.activityservice.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
+import com.fitness.activityservice.config.AppProperties;
 import com.fitness.activityservice.dto.ActivityRequest;
 import com.fitness.activityservice.dto.ActivityResponse;
 import com.fitness.activityservice.model.Activity;
 import com.fitness.activityservice.repository.ActivityRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ActivityService {
     
     private final ActivityRepository activityRepository;
     private final UserValidationService userValidationService;
-
-
+    private final RabbitTemplate rabbitTemplate;
+    private final AppProperties appProperties;
 
     public ActivityResponse trackActivity(ActivityRequest request) {
 
@@ -39,8 +43,17 @@ public class ActivityService {
 
         Activity savedActivity = activityRepository.save(activity);
 
+        try{
+            rabbitTemplate.convertAndSend(appProperties.getRabbitmq().getExchange().getName(), 
+                                      appProperties.getRabbitmq().getRouting().getKey(), 
+                                      savedActivity);
+        } catch(Exception e){
+            log.error("Error sending activity to RabbitMQ", e);
+        }
+
+
         return mapToResponse(savedActivity);
-    };
+    }
 
     private ActivityResponse mapToResponse(Activity activity){
         ActivityResponse response = new ActivityResponse();
